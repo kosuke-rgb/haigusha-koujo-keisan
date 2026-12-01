@@ -394,6 +394,14 @@ footer.site-footer a { color: var(--accent); }
     </div>
   </section>
 
+  <div class="pr-box" id="furusatoBox">
+    <span class="pr-label">12月31日まで</span>
+    <p class="pr-lede">2026年分のふるさと納税は<strong>12月31日の寄附まで</strong>です。年末調整が終わる今の時期は年収がほぼ確定しているので、上限額をいちばん正確に出せます。上で入力したあなたの年収を引き継いで、自己負担2,000円で寄附できる上限額を計算できます。</p>
+    <div class="pr-banner pr-cta-wrap">
+      <a href="https://webtools-labs.com/furusato-nozei-keisan/?from=haigusha" id="furusatoLink" class="pr-cta">ふるさと納税の上限額を計算する</a>
+    </div>
+  </div>
+
   <section>
     <h2>配偶者の年収別 控除額の早見表（令和8年分）</h2>
     <p>配偶者が給与収入だけの場合の目安です。本人の年収は、区分Ⅰ（合計所得金額）がA・B・Cになる例として500万円・1,120万円・1,170万円（いずれも給与のみ）で計算しています。</p>
@@ -779,6 +787,31 @@ footer.site-footer a { color: var(--accent); }
       contactStatus.textContent = '送信に失敗しました。時間をおいて再度お試しください。';
       contactStatus.className = 'contact-status err';
     });
+  });
+})();
+</script>
+<script>
+// ふるさと納税ツールへ、このページの入力値を引き継ぐ
+(function () {
+  var link = document.getElementById('furusatoLink');
+  if (!link) return;
+  var map = {income:'selfSalary'};
+  function update() {
+    var q = ['from=haigusha'];
+    Object.keys(map).forEach(function (key) {
+      var el = document.getElementById(map[key]);
+      if (!el) return;
+      if (el.type === 'checkbox') { if (el.checked) q.push(key + '=1'); return; }
+      var v = Math.round(Number(el.value) || 0);
+      if (v > 0) q.push(key + '=' + v);
+    });
+    link.href = 'https://webtools-labs.com/furusato-nozei-keisan/?' + q.join('&');
+  }
+  document.addEventListener('input', update);
+  document.addEventListener('change', update);
+  update();
+  link.addEventListener('click', function () {
+    if (typeof gtag === 'function') gtag('event', 'furusato_handoff', { from_page: 'haigusha' });
   });
 })();
 </script>
